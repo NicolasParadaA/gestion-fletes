@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Camión - Fletes</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- SheetJS para exportar a Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚛</text></svg>">
+
+
+</head>
+
+<body>
+    <!-- Pantalla de Login -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🚛 Gestión de Fletes</h1>
+                <p>Ingresa tus credenciales para continuar</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <div id="loginError" class="login-error"></div>
+                <button type="submit" class="btn-primary btn-login">Ingresar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Principal (oculta hasta que se autentique) -->
+    <div id="appContent" class="app-hidden">
+
+        <div class="container">
+            <header>
+                <h1>🚛 Gestión de Fletes - Camión</h1>
+            </header>
+
+            <section class="form-section">
+                <h2>Registrar Nuevo Flete</h2>
+                <form id="fleteForm">
+                    <div class="form-grid">
+                        <!-- Fila 1: Datos básicos -->
+                        <div class="form-group">
+                            <label for="fecha">Fecha *</label>
+                            <input type="date" id="fecha" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nombre">Nombre Cliente</label>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="nombre" autocomplete="off">
+                                <div id="sugerenciasCliente" class="autocomplete-list autocomplete-hidden"></div>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="guia">Guía</label>
+                            <input type="text" id="guia">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fechaEntrega">Fecha Entrega</label>
+                            <input type="date" id="fechaEntrega">
+                        </div>
+
+                        <!-- Fila 2: Contactos -->
+                        <div class="form-group">
+                            <label for="contacto">Contacto</label>
+                            <input type="text" id="contacto" placeholder="Ej: Juan Pérez">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="corredor">Corredor</label>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="corredor" autocomplete="off">
+                                <div id="sugerenciasCorredor" class="autocomplete-list autocomplete-hidden"></div>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="telefonoCorredor">Teléfono Corredor</label>
+                            <input type="tel" id="telefonoCorredor" placeholder="Ej: +56912345678">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="agricultor">Agricultor</label>
+                            <input type="text" id="agricultor" placeholder="Ej: Carlos Muñoz">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telefonoAgricultor">Teléfono Agricultor</label>
+                            <input type="tel" id="telefonoAgricultor" placeholder="Ej: +56987654321">
+                        </div>
+
+                        <!-- Fila 3: Lugares -->
+                        <div class="form-group">
+                            <label for="lugarInicio">Lugar de Inicio</label>
+                            <input type="text" id="lugarInicio">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lugarDestino">Lugar de Destino</label>
+                            <input type="text" id="lugarDestino">
+                        </div>
+
+                        <!-- Fila 4: Producto y cantidades -->
+                        <div class="form-group">
+                            <label for="producto">Producto</label>
+                            <input type="text" id="producto">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kilos">Kilos</label>
+                            <input type="number" id="kilos" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="precioKilo">Precio x Kilo ($)</label>
+                            <input type="number" id="precioKilo" placeholder="0">
+                        </div>
+
+                        <!-- Fila 5: Precios (Precio Neto se calcula automáticamente) -->
+                        <div class="form-group">
+                            <label for="precioNeto">Precio Neto ($) <small>(Auto-calculado)</small></label>
+                            <input type="number" id="precioNeto" placeholder="0" readonly
+                                style="background-color: #f0f0f0;">
+                        </div>
+
+                        <!-- Fila 6: Gastos -->
+                        <div class="form-group">
+                            <label for="viatico">Viático ($)</label>
+                            <input type="number" id="viatico" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gastosGenerales">Gastos Generales</label>
+                            <input type="text" id="gastosGenerales" placeholder="Ej: Reparación pisaderas">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="montoGastosGenerales">Monto Gastos Generales ($)</label>
+                            <input type="number" id="montoGastosGenerales" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gastoPetroleo">Gasto Petróleo ($)</label>
+                            <input type="number" id="gastoPetroleo" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gastoPeaje">Gasto Peaje ($)</label>
+                            <input type="number" id="gastoPeaje" placeholder="0">
+                        </div>
+
+                        <!-- Fila 7: Factura y estado -->
+                        <div class="form-group">
+                            <label for="numeroFactura">N° Factura</label>
+                            <input type="text" id="numeroFactura" placeholder="Ej: N°36">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estadoFlete">Estado de Flete</label>
+                            <select id="estadoFlete">
+                                <option value="pendiente">Pendiente</option>
+                                <option value="completado">Completado</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" id="btnSubmitFlete" class="btn-primary">Registrar Flete</button>
+
+                </form>
+
+
+            </section>
+
+            <!-- NUEVA SECCIÓN: Filtros y búsqueda -->
+            <section class="filter-section">
+                <h2>🔍 Filtrar y Buscar</h2>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="filtroMes">Mes</label>
+                        <select id="filtroMes">
+                            <option value="">Todos los meses</option>
+                            <option value="01">Enero</option>
+                            <option value="02">Febrero</option>
+                            <option value="03">Marzo</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Mayo</option>
+                            <option value="06">Junio</option>
+                            <option value="07">Julio</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filtroAnio">Año</label>
+                        <select id="filtroAnio">
+                            <option value="">Todos los años</option>
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="busqueda">Buscar por Cliente o Producto</label>
+                        <input type="text" id="busqueda" placeholder="Ej: Victor Seguel, Avena...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filtroEstado">Estado</label>
+                        <select id="filtroEstado">
+                            <option value="">Todos</option>
+                            <option value="completado">Completados</option>
+                            <option value="pendiente">Pendientes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button id="btnLimpiarFiltros" class="btn-secondary">🧹 Limpiar Filtros</button>
+                </div>
+
+            </section>
+            
+            <!-- INTERACCIÓN MES COLOREADO -->
+            <section class="meses-section" id="mesesSection">
+                <h2>📅 Estado Mensual</h2>
+                <div class="meses-grid" id="mesesGrid"></div>
+            </section>
+
+            <section class="table-section">
+                <div class="table-header">
+                    <h2>Fletes Registrados</h2>
+                    <div class="header-actions">
+                        <div id="resultadosInfo" class="resultados-info"></div>
+                        <button id="btnExportarExcel" class="btn-export">📥 Exportar a Excel</button>
+                    </div>
+                </div>
+                <div id="totalInfo" class="total-info"></div>
+
+                <div class="table-wrapper">
+                    <table id="fletesTable">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Guía</th>
+                                <th>Origen → Destino</th>
+                                <th>Producto</th>
+                                <th>Kilos</th>
+                                <th>Precio Neto</th>
+                                <th>IVA (19%)</th>
+                                <th>Total</th>
+                                <th>Factura</th>
+                                <th>N°Factura</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fletesBody">
+                            <!-- Los datos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div><!-- fin container -->
+
+    </div><!-- fin appContent -->
+
+    <!-- Botón cerrar sesión FUERA del appContent pero dentro del body -->
+    <button id="btnLogout" class="btn-logout app-hidden">🚪 Cerrar Sesión</button>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
