@@ -90,8 +90,10 @@ const busqueda = document.getElementById('busqueda');
 const filtroEstado = document.getElementById('filtroEstado');
 const btnAplicarFiltros = document.getElementById('btnAplicarFiltros');
 const btnLimpiarFiltros = document.getElementById('btnLimpiarFiltros');
+const btnToggleOrden = document.getElementById('btnToggleOrden');
 
 let modoEdicion = false;
+let ordenAscendente = true; // true = antiguos arriba; false = recientes arriba
 
 // ============ AUTOCOMPLETADO ============
 
@@ -276,6 +278,19 @@ btnLimpiarFiltros.addEventListener('click', () => {
     aplicarFiltros();
 });
 
+// Toggle de orden: antiguos primero / recientes primero
+function actualizarTextoBotonOrden() {
+    btnToggleOrden.textContent = ordenAscendente
+        ? '⬆️ Antiguos primero'
+        : '⬇️ Recientes primero';
+}
+
+btnToggleOrden.addEventListener('click', () => {
+    ordenAscendente = !ordenAscendente;
+    actualizarTextoBotonOrden();
+    aplicarFiltros();
+});
+
 // Buscar mientras escribe
 busqueda.addEventListener('input', () => {
     aplicarFiltros();
@@ -391,6 +406,13 @@ function aplicarFiltros() {
         }
 
         return true;
+    });
+
+    // Ordenar por fecha según la preferencia
+    fletesFiltrados.sort((a, b) => {
+        return ordenAscendente
+            ? a.fecha.localeCompare(b.fecha)    // antiguos primero
+            : b.fecha.localeCompare(a.fecha);   // recientes primero
     });
 
     mostrarFletes(fletesFiltrados);
@@ -630,6 +652,9 @@ cargarFletes().then(() => {
 
     // Aplicar filtros automáticamente
     aplicarFiltros();
+
+    // Inicializar texto del botón de orden
+    actualizarTextoBotonOrden();
 
     console.log(`✅ Filtro aplicado: ${mesActual}/${anioActual}`);
 });

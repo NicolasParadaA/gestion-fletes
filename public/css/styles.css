@@ -106,6 +106,26 @@ h2 {
     color: white;
 }
 
+.btn-orden {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2px dashed #667eea;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: white;
+    color: #667eea;
+    transition: transform 0.2s, background 0.2s, color 0.2s;
+    margin-bottom: 10px;
+}
+
+.btn-orden:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
 .btn-export {
     background: #27ae60;
     color: white;
@@ -349,6 +369,7 @@ td.acciones {
 
     .btn-primary,
     .btn-secondary,
+    .btn-orden,
     .btn-export {
         width: auto;
         padding: 12px 25px;

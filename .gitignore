@@ -71,3 +71,7 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Contexto de IA y skills de OpenCode
+contexto-gestion-camion-ia.md
+.atl/
