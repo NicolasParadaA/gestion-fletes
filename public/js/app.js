@@ -77,7 +77,16 @@ loginForm.addEventListener('submit', async (e) => {
 
 // Logout
 btnLogout.addEventListener('click', async () => {
-    if (confirm('¿Cerrar sesión?')) {
+    const result = await Swal.fire({
+        title: '¿Cerrar sesión?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#e74c3c',
+        confirmButtonText: 'Sí, cerrar sesión',
+        cancelButtonText: 'Cancelar'
+    });
+
+    if (result.isConfirmed) {
         await signOut(auth);
     }
 });
@@ -94,6 +103,25 @@ const btnToggleOrden = document.getElementById('btnToggleOrden');
 
 let modoEdicion = false;
 let ordenAscendente = true; // true = antiguos arriba; false = recientes arriba
+
+// ============ ESTADO DEL BOTÓN SUBMIT ============
+function setSubmitButtonState(isLoading) {
+    submitBtn.disabled = isLoading;
+    if (isLoading) {
+        submitBtn.innerHTML = modoEdicion
+            ? '⏳ Actualizando...'
+            : '⏳ Guardando...';
+        submitBtn.style.opacity = '0.7';
+        submitBtn.style.cursor = 'not-allowed';
+    } else {
+        submitBtn.innerHTML = modoEdicion ? 'Actualizar Flete' : 'Registrar Flete';
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+        submitBtn.style.background = modoEdicion
+            ? 'linear-gradient(135deg, #f39c12 0%, #e74c3c 100%)'
+            : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+    }
+}
 
 // ============ AUTOCOMPLETADO ============
 
@@ -299,6 +327,7 @@ busqueda.addEventListener('input', () => {
 // Agregar o actualizar flete
 fleteForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    setSubmitButtonState(true);
 
     const precioNeto = Number(document.getElementById('precioNeto').value) || 0;
     const iva = Math.round(precioNeto * 0.19);
@@ -334,19 +363,37 @@ fleteForm.addEventListener('submit', async (e) => {
     try {
         if (modoEdicion) {
             await updateDoc(doc(db, 'fletes', fleteEditandoId), datosFletes);
-            alert('✅ Flete actualizado exitosamente');
             cancelarEdicion();
+            await Swal.fire({
+                icon: 'success',
+                title: 'Éxito',
+                text: 'Flete actualizado exitosamente',
+                timer: 2000,
+                showConfirmButton: false
+            });
         } else {
             datosFletes.timestamp = new Date().toISOString();
             await addDoc(fletesCollection, datosFletes);
-            alert('✅ Flete registrado exitosamente');
+            await Swal.fire({
+                icon: 'success',
+                title: 'Éxito',
+                text: 'Flete registrado exitosamente',
+                timer: 2000,
+                showConfirmButton: false
+            });
         }
 
         fleteForm.reset();
         cargarFletes();
     } catch (error) {
         console.error('Error:', error);
-        alert('❌ Error al procesar el flete');
+        await Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Error al procesar el flete'
+        });
+    } finally {
+        setSubmitButtonState(false);
     }
 });
 
@@ -583,7 +630,11 @@ window.editarFlete = async (id) => {
         }
     } catch (error) {
         console.error('Error al cargar flete:', error);
-        alert('❌ Error al cargar los datos del flete');
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Error al cargar los datos del flete'
+        });
     }
 };
 
@@ -610,15 +661,35 @@ function cancelarEdicion() {
 
 // Eliminar flete
 window.eliminarFlete = async (id) => {
-    if (confirm('¿Estás seguro de eliminar este flete?')) {
-        try {
-            await deleteDoc(doc(db, 'fletes', id));
-            cargarFletes();
-            alert('✅ Flete eliminado');
-        } catch (error) {
-            console.error('Error al eliminar:', error);
-            alert('❌ Error al eliminar el flete');
-        }
+    const result = await Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Esta acción no se puede deshacer',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e74c3c',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+        await deleteDoc(doc(db, 'fletes', id));
+        cargarFletes();
+        Swal.fire({
+            icon: 'success',
+            title: 'Eliminado',
+            text: 'Flete eliminado correctamente',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } catch (error) {
+        console.error('Error al eliminar:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Error al eliminar el flete'
+        });
     }
 };
 
@@ -663,7 +734,11 @@ cargarFletes().then(() => {
 // Exportar a Excel
 document.getElementById('btnExportarExcel').addEventListener('click', () => {
     if (todosLosFletes.length === 0) {
-        alert('⚠️ No hay datos para exportar');
+        Swal.fire({
+            icon: 'warning',
+            title: 'Sin datos',
+            text: 'No hay datos para exportar'
+        });
         return;
     }
 
@@ -781,7 +856,13 @@ document.getElementById('btnExportarExcel').addEventListener('click', () => {
     // Descargar archivo
     XLSX.writeFile(wb, nombreArchivo);
 
-    alert(`✅ Excel exportado: ${fletesParaExportar.length} registros`);
+    Swal.fire({
+        icon: 'success',
+        title: 'Exportado',
+        text: `Excel exportado: ${fletesParaExportar.length} registros`,
+        timer: 2000,
+        showConfirmButton: false
+    });
 });
 
 // ========== INTERACCIÓN MES COLOREADO ==========
